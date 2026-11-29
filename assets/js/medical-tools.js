@@ -31,6 +31,14 @@ const heartRate = numeric(
 );
 const sodium = numeric("sodium", "Sódio sérico (mmol/L)", "140", 1, 250);
 const glucose = numeric("glucose", "Glicemia (mg/dL)", "90", 1, 2500);
+const chloride = numeric("chloride", "Cloreto sérico (mmol/L)", "104", 1, 250);
+const bicarbonate = numeric(
+  "bicarbonate",
+  "Bicarbonato sérico (mmol/L)",
+  "24",
+  0,
+  80,
+);
 const creatinine = numeric(
   "creatinine",
   "Creatinina sérica (mg/dL)",
@@ -38,6 +46,27 @@ const creatinine = numeric(
   0.05,
   40,
 );
+const urineCreatinine = numeric(
+  "urineCreatinine",
+  "Creatinina urinária (mg/dL)",
+  "100",
+  0.1,
+  1000,
+);
+const adultAge = {
+  ...numeric("age", "Idade (anos completos)", "55", 18, 120),
+  integer: true,
+};
+const equationSex = {
+  key: "sex",
+  label: "Sexo para a equação",
+  options: [
+    ["female", "Feminino"],
+    ["male", "Masculino"],
+  ],
+};
+const anionGap = ({ sodium, chloride, bicarbonate }) =>
+  sodium - chloride - bicarbonate;
 const validatePressure = ({ systolic, diastolic }) =>
   systolic > diastolic
     ? ""
@@ -146,6 +175,35 @@ export const calculators = [
     calculate: ({ qt, rr }) => qt / Math.cbrt(rr / 1000),
   },
   {
+    id: "itb",
+    group: "Cardiovascular",
+    title: "Índice tornozelo-braquial (ITB)",
+    aliases: "abi doppler vascular doença arterial periférica",
+    unit: "",
+    formula: "Maior PAS do tornozelo avaliado ÷ maior PAS braquial",
+    precision: 2,
+    fields: [
+      numeric("brachialRight", "PAS braquial direita (mmHg)", "120", 1, 350),
+      numeric("brachialLeft", "PAS braquial esquerda (mmHg)", "118", 1, 350),
+      numeric("pedal", "PAS da artéria pediosa (mmHg)", "99", 1, 350),
+      numeric(
+        "tibial",
+        "PAS da artéria tibial posterior (mmHg)",
+        "108",
+        1,
+        350,
+      ),
+    ],
+    description:
+      "Use as pressões sistólicas de ambos os braços e das duas artérias do mesmo tornozelo, medidas em repouso. Calcule um lado por vez. Artérias não compressíveis exigem outra estratégia de avaliação.",
+    source: [
+      "ACC/AHA · Diretriz de doença arterial periférica",
+      "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001251",
+    ],
+    calculate: ({ brachialRight, brachialLeft, pedal, tibial }) =>
+      Math.max(pedal, tibial) / Math.max(brachialRight, brachialLeft),
+  },
+  {
     id: "pao2-fio2",
     group: "Respiratório",
     title: "Relação PaO₂/FiO₂",
@@ -166,6 +224,44 @@ export const calculators = [
     calculate: ({ pao2, fio2 }) => pao2 / (fio2 / 100),
   },
   {
+    id: "peso-predito-ardsnet",
+    group: "Respiratório",
+    title: "Peso corporal predito (ARDSNet)",
+    aliases: "ventilação mecânica PBW peso ideal SDRA volume corrente",
+    unit: "kg",
+    formula:
+      "Masculino: 50 + 0,91 × (altura − 152,4) · Feminino: 45,5 + 0,91 × (altura − 152,4)",
+    precision: 1,
+    fields: [{ ...height, example: "170", min: 110 }, equationSex],
+    description:
+      "Estimativa para adultos usada como referência em ventilação mecânica. A equação usa a altura em centímetros e o sexo.",
+    source: [
+      "ARDS Network · Ensaio de ventilação com volume corrente reduzido",
+      "https://www.nejm.org/doi/full/10.1056/NEJM200005043421801",
+    ],
+    calculate: ({ height, sex }) =>
+      (sex === "female" ? 45.5 : 50) + 0.91 * (height - 152.4),
+  },
+  {
+    id: "winter",
+    group: "Respiratório",
+    title: "PaCO₂ esperada pela fórmula de Winter",
+    aliases:
+      "gasometria acidose metabólica compensação respiratória pco2 winter winters",
+    unit: "mmHg",
+    formula: "PaCO₂ esperada = 1,5 × HCO₃⁻ + 8 (±2 mmHg)",
+    precision: 1,
+    expectedVariation: 2,
+    fields: [{ ...bicarbonate, example: "12", min: 1, max: 24 }],
+    description:
+      "Estima a faixa de compensação respiratória na acidose metabólica primária. Compare com a PaCO₂ medida na gasometria arterial.",
+    source: [
+      "Albert et al. · Estudo original da compensação na acidose metabólica",
+      "https://pubmed.ncbi.nlm.nih.gov/6016545/",
+    ],
+    calculate: ({ bicarbonate }) => 1.5 * bicarbonate + 8,
+  },
+  {
     id: "anion-gap",
     group: "Eletrólitos",
     title: "Ânion gap sérico",
@@ -173,19 +269,37 @@ export const calculators = [
     unit: "mmol/L",
     formula: "Na⁺ − (Cl⁻ + HCO₃⁻)",
     precision: 1,
-    fields: [
-      sodium,
-      numeric("chloride", "Cloreto sérico (mmol/L)", "104", 1, 250),
-      numeric("bicarbonate", "Bicarbonato sérico (mmol/L)", "24", 0, 80),
-    ],
+    fields: [sodium, chloride, bicarbonate],
     description:
       "Calculado sem potássio. Na interpretação, considere a albumina e o intervalo de referência do laboratório.",
     source: [
       "Artigo clínico · Cálculo do ânion gap",
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC5757582/",
     ],
-    calculate: ({ sodium, chloride, bicarbonate }) =>
-      sodium - chloride - bicarbonate,
+    calculate: anionGap,
+  },
+  {
+    id: "anion-gap-albumina",
+    group: "Eletrólitos",
+    title: "Ânion gap corrigido pela albumina",
+    aliases: "hipoalbuminemia hiato aniônico gasometria acidose anion gap",
+    unit: "mmol/L",
+    formula: "Na⁺ − (Cl⁻ + HCO₃⁻) + 2,5 × (4 − albumina em g/dL)",
+    precision: 1,
+    fields: [
+      sodium,
+      chloride,
+      bicarbonate,
+      numeric("albumin", "Albumina sérica (g/dL)", "2,0", 0.1, 8),
+    ],
+    description:
+      "Ajusta o ânion gap calculado sem potássio para uma albumina de referência de 4 g/dL. Considere o intervalo do laboratório na interpretação.",
+    source: [
+      "Figge et al. · Ânion gap e hipoalbuminemia",
+      "https://pubmed.ncbi.nlm.nih.gov/9824071/",
+    ],
+    calculate: ({ albumin, ...electrolytes }) =>
+      anionGap(electrolytes) + 2.5 * (4 - albumin),
   },
   {
     id: "sodio-hiperglicemia",
@@ -247,13 +361,7 @@ export const calculators = [
       sodium,
       creatinine,
       numeric("urineSodium", "Sódio urinário (mmol/L)", "20", 0, 500),
-      numeric(
-        "urineCreatinine",
-        "Creatinina urinária (mg/dL)",
-        "100",
-        0.1,
-        1000,
-      ),
+      urineCreatinine,
     ],
     description:
       "Use amostras colhidas em períodos próximos. Diuréticos e doença renal crônica podem alterar a interpretação.",
@@ -265,6 +373,76 @@ export const calculators = [
       (100 * urineSodium * creatinine) / (sodium * urineCreatinine),
   },
   {
+    id: "feureia",
+    group: "Renal",
+    title: "Fração de excreção de ureia (FEUreia)",
+    aliases: "FEUrea lesão renal aguda diurético",
+    unit: "%",
+    formula:
+      "100 × (ureia urinária × creatinina sérica) ÷ (ureia sérica × creatinina urinária)",
+    precision: 1,
+    fields: [
+      numeric("serumUrea", "Ureia sérica (mg/dL)", "60", 0.1, 600),
+      numeric("urineUrea", "Ureia urinária (mg/dL)", "900", 0, 12000),
+      creatinine,
+      urineCreatinine,
+    ],
+    description:
+      "Use ureia sérica e urinária em mg/dL de amostras próximas. Interprete junto à evolução clínica e a outros dados da função renal.",
+    source: [
+      "Carvounis et al. · Estudo sobre a fração de excreção de ureia",
+      "https://pubmed.ncbi.nlm.nih.gov/12427149/",
+    ],
+    calculate: ({ serumUrea, urineUrea, creatinine, urineCreatinine }) =>
+      (100 * urineUrea * creatinine) / (serumUrea * urineCreatinine),
+  },
+  {
+    id: "cockcroft-gault",
+    group: "Renal",
+    title: "Depuração de creatinina por Cockcroft–Gault",
+    aliases: "clearance clcr crcl cockcroft-gault",
+    unit: "mL/min",
+    formula:
+      "(140 − idade) × peso ÷ (72 × creatinina) × fator de sexo (feminino: 0,85; masculino: 1)",
+    precision: 1,
+    fields: [
+      adultAge,
+      equationSex,
+      { ...weight, label: "Peso adotado na equação (kg)" },
+      creatinine,
+    ],
+    description:
+      "Estima a depuração em adultos com creatinina estável. A escolha do peso deve seguir o contexto clínico, especialmente em extremos de composição corporal.",
+    source: [
+      "Cockcroft e Gault · Artigo original",
+      "https://pubmed.ncbi.nlm.nih.gov/1244564/",
+    ],
+    calculate: ({ age, sex, weight, creatinine }) =>
+      ((140 - age) * weight * (sex === "female" ? 0.85 : 1)) /
+      (72 * creatinine),
+  },
+  {
+    id: "albumina-creatinina",
+    group: "Renal",
+    title: "Relação albumina/creatinina urinária (RAC)",
+    aliases: "albuminúria microalbuminúria ACR UACR",
+    unit: "mg/g",
+    formula: "100 × albumina urinária (mg/L) ÷ creatinina urinária (mg/dL)",
+    precision: 1,
+    fields: [
+      numeric("urineAlbumin", "Albumina urinária (mg/L)", "30", 0, 20000),
+      urineCreatinine,
+    ],
+    description:
+      "Use albumina e creatinina da mesma amostra de urina. A fórmula converte a creatinina para g/L para expressar o resultado em mg de albumina por g de creatinina.",
+    source: [
+      "NIDDK · Avaliação de albumina urinária",
+      "https://www.niddk.nih.gov/health-information/professionals/clinical-tools-patient-management/kidney-disease/identify-manage-patients/evaluate-ckd/assess-urine-albumin",
+    ],
+    calculate: ({ urineAlbumin, urineCreatinine }) =>
+      (100 * urineAlbumin) / urineCreatinine,
+  },
+  {
     id: "ckd-epi-2021",
     group: "Renal",
     title: "TFG estimada por CKD-EPI 2021",
@@ -272,21 +450,7 @@ export const calculators = [
     unit: "mL/min/1,73 m²",
     formula: "CKD-EPI 2021 por creatinina · equação completa na referência",
     precision: 1,
-    fields: [
-      {
-        ...numeric("age", "Idade (anos completos)", "55", 18, 120),
-        integer: true,
-      },
-      {
-        key: "sex",
-        label: "Sexo para a equação",
-        options: [
-          ["female", "Feminino"],
-          ["male", "Masculino"],
-        ],
-      },
-      creatinine,
-    ],
+    fields: [adultAge, equationSex, creatinine],
     description:
       "Estima a filtração glomerular em adultos com creatinina estável. Em lesão renal aguda, a creatinina pode mudar rapidamente.",
     source: [
@@ -305,6 +469,23 @@ export const calculators = [
         (female ? 1.012 : 1)
       );
     },
+  },
+  {
+    id: "glicemia-media-hba1c",
+    group: "Endocrinologia",
+    title: "Glicemia média estimada pela HbA1c",
+    aliases: "hemoglobina glicada A1C eAG diabetes",
+    unit: "mg/dL",
+    formula: "28,7 × HbA1c (%) − 46,7",
+    precision: 0,
+    fields: [numeric("a1c", "Hemoglobina glicada HbA1c (%)", "7,0", 3, 20)],
+    description:
+      "Converte a HbA1c em uma estimativa da glicemia média dos últimos meses. Alterações no tempo de vida das hemácias e variantes de hemoglobina podem afetar a interpretação.",
+    source: [
+      "Nathan et al. · Estudo ADAG",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC2742903/",
+    ],
+    calculate: ({ a1c }) => 28.7 * a1c - 46.7,
   },
 ];
 

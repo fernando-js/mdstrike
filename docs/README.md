@@ -71,7 +71,7 @@ A lista canônica de ações aceitas e seus métodos fica em `guard_request()`. 
 | Recuperação de senha | Solicitação por e-mail, fila de entrega por SMTP e link de uso único. A disponibilidade depende da configuração de envio |
 | Administração | Consulta de usuários, partidas, desafios e logs de auditoria por contas autorizadas |
 | Área de estudo | Resumos por disciplina, casos PBL, revisão espaçada, Trilha Enamed e curso de ECG com seis aulas |
-| Consulta rápida | Protocolos, fontes brasileiras, 12 calculadoras e seis fichas de bulas com links para os documentos consultados |
+| Consulta rápida | Protocolos, fontes brasileiras, 20 calculadoras e seis fichas de bulas com links para os documentos consultados |
 | Codificação | Consulta pública de 42 códigos CID-10 e jogo de CID-10, SIGTAP e TUSS com 27 questões |
 | Mapas temáticos | História da Medicina e Epônimos com dez questões cada. Medicamentos e bulas com oito |
 

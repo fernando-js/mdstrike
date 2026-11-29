@@ -29,7 +29,7 @@ import {
   restoreView,
   setRouteHistory,
 } from "./app-navigation.js?v=3.8.0";
-import { mountMedicalResources, renderEnamedProgress } from "./medical-resources.js?v=3.8.0";
+import { mountMedicalResources, renderEnamedProgress } from "./medical-resources.js?v=3.8.1";
 import {
   avatarChoices,
   avatarEditor,

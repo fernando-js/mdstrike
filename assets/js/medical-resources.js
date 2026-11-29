@@ -25,7 +25,7 @@ import {
   calculators,
   calculateMedicalValue,
   nextReview,
-} from "./medical-tools.js?v=3.3.0";
+} from "./medical-tools.js?v=3.8.1";
 
 const studyTabs = [
   ["study", "Resumos"],
@@ -526,10 +526,20 @@ export function mountMedicalResources(container, route) {
       }
       return;
     }
-    const value = new Intl.NumberFormat("pt-BR", {
+    const formatter = new Intl.NumberFormat("pt-BR", {
       maximumFractionDigits: calculator.precision,
-    }).format(result.value);
-    output.textContent = [value, calculator.unit].filter(Boolean).join(" ");
+    });
+    const value = [formatter.format(result.value), calculator.unit]
+      .filter(Boolean)
+      .join(" ");
+    if (calculator.expectedVariation) {
+      const { expectedVariation, unit } = calculator;
+      const lower = formatter.format(result.value - expectedVariation);
+      const upper = formatter.format(result.value + expectedVariation);
+      output.textContent = `${value} (faixa esperada de ${lower} a ${upper} ${unit})`;
+      return;
+    }
+    output.textContent = value;
   });
   root.addEventListener("reset", (event) => {
     const form = event.target;

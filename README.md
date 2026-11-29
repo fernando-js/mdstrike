@@ -23,7 +23,7 @@ O [manual técnico](docs/README.md) explica a arquitetura, as rotas, o esquema c
 - Em Estudo → Cursos rápidos, ECG na prática reúne seis aulas, traçados interativos, um desafio final e revisão espaçada. O mapa de Cardiologia dá acesso ao curso.
 - Em Mapas → Codificação em saúde, o aluno pratica CID-10, SIGTAP e TUSS em três trilhas e um desafio misto. O navegador guarda o progresso e o melhor resultado de cada rodada.
 - Em Mapas, História da Medicina e Epônimos em Medicina têm dez questões cada, com explicação, fonte e revisão dos erros.
-- Consulta rápida com busca por condição, sigla e CID-10, 23 temas com links aos documentos oficiais e o diretório de sociedades da AMB para as 55 especialidades. A aba Calculadoras reúne 12 ferramentas com pesquisa e filtro por área.
+- Consulta rápida com busca por condição, sigla e CID-10, 23 temas com links aos documentos oficiais e o diretório de sociedades da AMB para as 55 especialidades. A aba Calculadoras reúne 20 ferramentas com pesquisa e filtro por área.
 - Em Consulta rápida → Bulas resumidas, as fichas são pesquisáveis por princípio ativo ou nome comercial, com indicação da apresentação e link para a bula consultada. O mapa Medicamentos e bulas tem oito questões com fontes. As fichas ficam em `assets/js/medication-content.js` e apontam também para o Bulário da Anvisa e a base pública de registros.
 
 Duelo, competitivo e copa são contra bots. O desafio por link compara tentativas reais de colegas, realizadas de forma independente. Não há sala simultânea por WebSocket nesta versão. O rating pertence ao jogo e não é nota TRI nem classificação oficial. Mapas sem questões específicas oferecem treino da área-base, explicitamente identificado.

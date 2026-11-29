@@ -213,9 +213,9 @@ test("the calculator catalog filters by clinical area and handles selected units
   const search = page.getByRole("searchbox", { name: "Buscar calculadora" });
   const filter = page.getByRole("combobox", { name: "Área", exact: true });
   const count = page.locator("[data-resource-count]");
-  await expect(count).toHaveText("12 resultados");
+  await expect(count).toHaveText("20 resultados");
   await filter.selectOption("Renal");
-  await expect(count).toHaveText("2 resultados");
+  await expect(count).toHaveText("5 resultados");
   await search.fill("filtracao glomerular");
   await expect(count).toHaveText("1 resultado");
 
@@ -247,4 +247,16 @@ test("the calculator catalog filters by clinical area and handles selected units
   await expect(osmolality.locator("output")).toHaveText("295 mOsm/kg");
   await osmolality.getByLabel("Exame informado").selectOption("bun");
   await expect(osmolality.locator("output")).toBeEmpty();
+
+  await filter.selectOption("Respiratório");
+  await search.fill("winter");
+  await expect(count).toHaveText("1 resultado");
+  const winter = page.locator('[data-medical-calculator="winter"]');
+  await winter.getByLabel("Bicarbonato sérico (mmol/L)").fill("12,5");
+  await winter.getByRole("button", { name: "Calcular" }).click();
+  await expect(winter.locator("output")).toHaveText(
+    "26,8 mmHg (faixa esperada de 24,8 a 28,8 mmHg)",
+  );
+  await winter.getByRole("button", { name: "Limpar" }).click();
+  await expect(winter.locator("output")).toBeEmpty();
 });
