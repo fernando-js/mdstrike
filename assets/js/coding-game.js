@@ -1,6 +1,6 @@
 import { esc, icon, shuffle, state, storage } from "./core.js?v=2.4.0";
 import { entries, questions, systems } from "./coding-content.js?v=3.1.0";
-import { themes } from "./medical-quiz-content.js?v=3.4.0";
+import { themes } from "./medical-quiz-content.js?v=3.8.0";
 
 const baseRoute = "#maps/codificacao";
 const byId = new Map(
@@ -27,8 +27,9 @@ function sourceLink(system, source) {
 }
 
 function startRound(mode) {
+  const theme = themes[mode];
   const selected =
-    themes[mode]?.questions ??
+    theme?.questions ??
     Object.keys(systems).flatMap((system) => {
       const pool = questions.filter((question) => question.system === system);
       if (mode === system) return shuffle(pool);
@@ -37,9 +38,13 @@ function startRound(mode) {
       const workflow = pool.filter((question) => question.workflow);
       return [...shuffle(codeQuestions).slice(0, 2), ...workflow];
     });
+  const roundQuestions = shuffle(selected).slice(
+    0,
+    theme?.roundSize ?? selected.length,
+  );
   return {
     cursor: 0,
-    items: shuffle(selected).map(({ id, answer, alternatives }) => ({
+    items: roundQuestions.map(({ id, answer, alternatives }) => ({
       id,
       options: shuffle([answer, ...shuffle(alternatives).slice(0, 3)]),
       choice: null,
@@ -81,6 +86,7 @@ function renderStart(modesProgress, records) {
 }
 
 function renderRound(mode, round, record) {
+  const theme = themes[mode];
   const { items, cursor } = round;
   const item = items[cursor];
   if (!item) {
@@ -92,7 +98,10 @@ function renderRound(mode, round, record) {
       <h2 data-coding-focus tabindex="-1">Rodada concluída</h2>
       <p><strong class="coding-score">${score}/${items.length}</strong> acertos</p>
       <p>Melhor rodada neste navegador · ${record.score}/${record.total}</p>
-      <div class="row wrap"><button class="btn" type="button" data-coding-repeat>Nova rodada</button>${themes[mode] ? '<a class="btn outline" href="#maps">Ver outros mapas</a>' : `<a class="btn outline" href="${baseRoute}/consulta">Consultar códigos</a>`}</div>
+      <div class="row wrap">
+        <button class="btn" type="button" data-coding-repeat>Nova rodada</button>
+        ${theme ? '<a class="btn outline" href="#maps">Ver outros mapas</a>' : `<a class="btn outline" href="${baseRoute}/consulta">Consultar códigos</a>`}
+      </div>
       ${
         wrong.length
           ? `<section class="coding-review"><h3>Revise suas respostas</h3>
@@ -110,12 +119,15 @@ function renderRound(mode, round, record) {
       }
     </section>`;
   }
-  const { prompt, answer, explanation, system, source } = byId.get(item.id);
+  const { prompt, answer, explanation, system, source, topic } = byId.get(
+    item.id,
+  );
   const answered = item.choice !== null;
   return `<section class="panel coding-round">
     <div class="coding-round-meta"><span>Questão ${cursor + 1} de ${items.length}</span><span>${countCorrect(round)} acertos</span></div>
     <progress value="${cursor + Number(answered)}" max="${items.length}" aria-label="Progresso da rodada"></progress>
     <form data-coding-answer>
+      ${topic ? `<p class="resource-meta">${esc(topic)}</p>` : ""}
       <h2 id="coding-question" data-coding-focus tabindex="-1">${esc(prompt)}</h2>
       <fieldset aria-labelledby="coding-question" ${answered ? "disabled" : ""}>
         ${item.options
@@ -140,7 +152,7 @@ function renderRound(mode, round, record) {
           : '<button class="btn" type="submit">Confirmar resposta</button>'
       }
     </form>
-    ${mode === "misto" || themes[mode] ? "" : `<a class="coding-reference" href="${baseRoute}/consulta">Consultar códigos</a>`}
+    ${mode === "misto" || theme ? "" : `<a class="coding-reference" href="${baseRoute}/consulta">Consultar códigos</a>`}
   </section>`;
 }
 
@@ -197,8 +209,59 @@ function mountLookup(root) {
   filter();
 }
 
-export function mountCodingGame(view, mode) {
+function mountStudyReference(root, { questions, reference }) {
+  const topics = [...new Set(questions.map(({ topic }) => topic))].sort((a, b) =>
+    a.localeCompare(b, "pt-BR"),
+  );
+  const entries = questions.map((question) => ({
+    ...question,
+    searchText: normalize(
+      [question.title, question.topic, question.keywords, question.explanation].join(" "),
+    ),
+  }));
+  root.innerHTML = `<section class="panel thematic-reference" aria-label="${esc(reference.label)}">
+    <div class="resource-filters">
+      <label class="field"><span>Buscar termo</span><input id="thematic-search" type="search" placeholder="${esc(reference.placeholder)}" autocomplete="off"></label>
+      <label class="field"><span>Área</span><select id="thematic-topic"><option value="">Todas as áreas</option>
+        ${topics.map((topic) => `<option>${esc(topic)}</option>`).join("")}
+      </select></label>
+    </div>
+    <p class="resource-meta" role="status" data-thematic-count></p>
+    <div class="thematic-entries" data-thematic-entries></div>
+    ${reference.links ? `<div class="row wrap thematic-links">${reference.links.map(([url, label]) => `<a href="${esc(url)}">${esc(label)} ${icon("arrow", 16)}</a>`).join("")}</div>` : ""}
+  </section>`;
+  const search = root.querySelector("#thematic-search");
+  const area = root.querySelector("#thematic-topic");
+  const count = root.querySelector("[data-thematic-count]");
+  const list = root.querySelector("[data-thematic-entries]");
+
+  function filter() {
+    const words = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+    const visible = entries.filter(
+      ({ topic, searchText }) =>
+        (!area.value || topic === area.value) &&
+        words.every((word) => searchText.includes(word)),
+    );
+    count.textContent =
+      visible.length === 1 ? "1 resultado" : `${visible.length} resultados`;
+    list.innerHTML = visible.length
+      ? visible
+          .map(({ title, topic, explanation, source }) => `<details class="resource-recall">
+        <summary><span>${esc(title)}<small>${esc(topic)}</small></span></summary>
+        <div class="resource-answer"><p>${esc(explanation)}</p><p>${sourceLink(null, source)}</p></div>
+      </details>`)
+          .join("")
+      : '<p class="muted">Experimente outro termo ou escolha outra área.</p>';
+  }
+
+  search.addEventListener("input", filter);
+  area.addEventListener("change", filter);
+  filter();
+}
+
+export function mountCodingGame(view, mode, section) {
   const theme = themes[mode];
+  const reference = section === "consulta";
   const storageKey = `mdstrike_${theme ? "thematic" : "coding"}_v1_${state.user?.id ?? "guest"}`;
   const { rounds = {}, records = {} } = storage.get(storageKey, {});
   const title =
@@ -215,10 +278,18 @@ export function mountCodingGame(view, mode) {
     <div class="breadcrumb"><a href="#maps" data-back-route>Mapas</a>${mode && !theme ? ` / <a href="${baseRoute}" data-back-route>Codificação em saúde</a>` : ""}</div>
     <div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div>
     ${mode ? "" : `<a class="btn outline" href="${baseRoute}/consulta">Consultar códigos ${icon("arrow", 16)}</a>`}</div>
+    ${theme?.reference ? `<nav class="resource-tabs" aria-label="Neste módulo">
+      <a href="#maps/${mode}" ${reference ? "" : 'aria-current="page"'}>Treino</a>
+      <a href="#maps/${mode}/consulta" ${reference ? 'aria-current="page"' : ""}>${esc(theme.reference.label)}</a>
+    </nav>` : ""}
     ${mode === "medicamentos" ? '<p class="section-return"><a href="#consulta/bulas" data-back-route>Consultar bulas resumidas</a></p>' : ""}
     <div data-coding-body></div>
   </div>`;
   const root = view.querySelector("[data-coding-body]");
+  if (reference) {
+    mountStudyReference(root, theme);
+    return;
+  }
   if (mode === "consulta") {
     mountLookup(root);
     return;

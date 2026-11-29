@@ -3237,6 +3237,39 @@ ul.resource-links {
   margin-bottom: 20px;
 }
 
+.thematic-reference {
+  max-width: 900px;
+}
+
+.thematic-reference > .resource-meta,
+.thematic-links {
+  margin-top: 16px;
+}
+
+.thematic-entries {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.thematic-entries summary span {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.thematic-entries summary small {
+  font-weight: 400;
+}
+
+.thematic-entries .resource-answer {
+  max-width: 75ch;
+}
+
+.thematic-maps .btn {
+  white-space: normal;
+}
+
 .coding-mode {
   display: flex;
   flex-direction: column;

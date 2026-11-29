@@ -18,7 +18,7 @@ import {
   refreshProfile,
   beep,
 } from "./core.js?v=2.4.0";
-import * as views from "./views.js?v=3.6.3";
+import * as views from "./views.js?v=3.8.0";
 import { googleButton, passwordField, setPasswordVisibility } from "./auth-fields.js?v=3.6.0";
 import {
   clearSavedViews,
@@ -28,8 +28,8 @@ import {
   restoreActiveUrl,
   restoreView,
   setRouteHistory,
-} from "./app-navigation.js?v=3.1.0";
-import { mountMedicalResources, renderEnamedProgress } from "./medical-resources.js?v=3.4.1";
+} from "./app-navigation.js?v=3.8.0";
+import { mountMedicalResources, renderEnamedProgress } from "./medical-resources.js?v=3.8.0";
 import {
   avatarChoices,
   avatarEditor,
@@ -162,7 +162,7 @@ async function route(page, force = false, navigation = "push") {
   if (booklet) page = "booklet";
   const resetRoute = /^reset-password(?:\/([a-f0-9]{64}))?$/.exec(page);
   if (resetRoute) page = "reset-password";
-  const thematicRoute = /^(maps\/(?:codificacao(?:\/(cid10|sigtap|tuss|misto|consulta))?|(historia-medicina|eponimos|medicamentos)))$/.exec(page);
+  const thematicRoute = /^maps\/(?:codificacao(?:\/(?<coding>cid10|sigtap|tuss|misto|consulta))?|(?<quiz>historia-medicina|medicamentos)|(?<study>eponimos|peptideos|obesidade)(?:\/(?<section>consulta))?)$/.exec(page);
   if (thematicRoute) page = "maps";
   const resourcesRoute = /^(study(?:\/(?:pbl|revisao|enamed|resumo\/[a-z0-9-]+|cursos(?:\/ecg(?:\/[a-z-]+)?)?))?|consulta(?:\/(?:bulas|calculadoras|fontes|tema\/[a-z0-9-]+))?)$/.exec(page);
   if (resourcesRoute) page = resourcesRoute[1].split("/")[0];
@@ -195,7 +195,7 @@ async function route(page, force = false, navigation = "push") {
   const generation = ++routeGeneration;
   const path =
     resetRoute?.[0] ??
-    thematicRoute?.[1] ??
+    thematicRoute?.[0] ??
     resourcesRoute?.[1] ??
     (page === "admin"
       ? "admin/" + (adminRoute?.[1] || "overview")
@@ -215,9 +215,10 @@ async function route(page, force = false, navigation = "push") {
   if (thematicRoute) {
     view.innerHTML = '<p class="loading" role="status">Abrindo o mapa…</p>';
     try {
-      const { mountCodingGame } = await import("./coding-game.js?v=3.4.0");
+      const { mountCodingGame } = await import("./coding-game.js?v=3.8.0");
       if (routeGeneration !== generation) return;
-      mountCodingGame(view, thematicRoute[2] ?? thematicRoute[3]);
+      const { coding, quiz, study, section } = thematicRoute.groups;
+      mountCodingGame(view, coding ?? quiz ?? study, section);
     } catch {
       if (routeGeneration !== generation) return;
       view.innerHTML =

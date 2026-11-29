@@ -68,6 +68,143 @@ test("history and eponym maps provide sourced feedback and separate resumable ro
   expect(errors).toEqual([]);
 });
 
+test("thematic study cards and quizzes share sources and keep independent progress", async ({
+  page,
+}, testInfo) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#study");
+  await page.getByRole("link", { name: "Peptídeos", exact: true }).click();
+  const cards = page.getByRole("region", { name: "Fichas de estudo" });
+  const count = cards.getByRole("status");
+  await expect(count).toHaveText("9 resultados");
+  await cards
+    .getByRole("combobox", { name: "Área" })
+    .selectOption("Incretinas");
+  const search = cards.getByRole("searchbox", { name: "Buscar termo" });
+  await search.fill("glp1 endogeno");
+  await expect(count).toHaveText("1 resultado");
+  await cards.locator("summary").click();
+  await expect(
+    cards.getByRole("link", { name: "Kreymann et al.", exact: false }),
+  ).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("peptideos-mobile.png") });
+
+  const prompt = page.locator("#coding-question");
+  await page.getByRole("link", { name: "Treino", exact: true }).click();
+  const peptidePrompt = await prompt.textContent();
+  const peptide = themes.peptideos.questions.find(
+    (item) => item.prompt === peptidePrompt,
+  );
+  await page.getByRole("radio", { name: peptide.answer, exact: true }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(
+    page.getByRole("link", { name: peptide.source[0], exact: true }),
+  ).toHaveAttribute("href", peptide.source[1]);
+
+  await page.goBack();
+  await expect(search).toHaveValue("glp1 endogeno");
+  await expect(count).toHaveText("1 resultado");
+  await expect(
+    cards.getByRole("link", { name: "Kreymann et al.", exact: false }),
+  ).toBeVisible();
+  await cards.getByRole("link", { name: "Medicina da Obesidade" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Medicina da Obesidade",
+  );
+  await expect(count).toHaveText("8 resultados");
+  await search.fill("pancreatite");
+  await expect(count).toHaveText("1 resultado");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+
+  await page.getByRole("link", { name: "Treino", exact: true }).click();
+  const total = themes.obesidade.questions.length;
+  for (let index = 0; index < total; index += 1) {
+    await expect(
+      page.getByText(`Questão ${index + 1} de ${total}`),
+    ).toBeVisible();
+    const text = await prompt.textContent();
+    const item = themes.obesidade.questions.find(
+      (question) => question.prompt === text,
+    );
+    const choice = index === 0 ? item.alternatives[0] : item.answer;
+    await page.getByRole("radio", { name: choice, exact: true }).check();
+    await page.getByRole("button", { name: "Confirmar resposta" }).click();
+    await page
+      .getByRole("button", {
+        name: index + 1 === total ? "Ver resultado" : "Próxima questão",
+      })
+      .click();
+  }
+  await expect(
+    page.getByRole("heading", { name: "Rodada concluída" }),
+  ).toBeFocused();
+  await expect(page.getByText("7/8", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Revise suas respostas" }),
+  ).toBeVisible();
+  await page.goto("/#maps/peptideos");
+  await expect(prompt).toHaveText(peptidePrompt);
+  await expect(
+    page.getByRole("heading", { name: "Você acertou" }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("eponym glossary expands the catalog and resumes a round saved before the update", async ({
+  page,
+}) => {
+  const legacyQuestions = themes.eponimos.questions.slice(0, 10);
+  const question = legacyQuestions[9];
+  const items = legacyQuestions.map(({ id, answer, alternatives }) => ({
+    id,
+    options: [answer, ...alternatives],
+    choice: answer,
+  }));
+  await page.addInitScript((savedItems) => {
+    localStorage.setItem(
+      "mdstrike_thematic_v1_guest",
+      JSON.stringify({
+        rounds: {
+          eponimos: {
+            cursor: 9,
+            items: savedItems,
+          },
+        },
+        records: {},
+      }),
+    );
+  }, items);
+  await page.goto("/#maps");
+  await page.getByRole("link", { name: "Glossário de epônimos" }).click();
+  const glossary = page.getByRole("region", { name: "Glossário" });
+  const count = glossary.getByRole("status");
+  await expect(count).toHaveText("18 resultados");
+  await glossary.getByRole("combobox", { name: "Área" }).selectOption("Abdome");
+  await expect(count).toHaveText("4 resultados");
+  const search = glossary.getByRole("searchbox", { name: "Buscar termo" });
+  await search.fill("meningite");
+  await expect(count).toHaveText("0 resultados");
+  await search.fill("descompressao");
+  await expect(count).toHaveText("1 resultado");
+  await glossary.locator("summary").click();
+  await expect(
+    glossary.getByRole("link", { name: "Diretriz sueca", exact: false }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Treino", exact: true }).click();
+  await expect(page.locator("#coding-question")).toHaveText(question.prompt);
+  await expect(
+    page.getByRole("heading", { name: "Você acertou" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Ver resultado" }).click();
+  await expect(page.getByText("10/10", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Nova rodada" }).click();
+  await expect(page.getByText("Questão 1 de 10")).toBeVisible();
+});
+
 test("the calculator catalog filters by clinical area and handles selected units", async ({
   page,
 }, testInfo) => {

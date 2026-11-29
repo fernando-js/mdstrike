@@ -2,6 +2,10 @@ import {
   medications,
   medicationSources,
 } from "./medication-content.js?v=3.4.0";
+import {
+  obesityQuestions,
+  peptideQuestions,
+} from "./thematic-study-content.js?v=1.0.0";
 
 const knee = [
   "Stanford Medicine 25 · Exame do joelho",
@@ -14,6 +18,18 @@ const tunnel = [
 const hypocalcemia = [
   "Manual MSD · Hipocalcemia",
   "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hypocalcemia",
+];
+const meningitisSigns = [
+  "Thomas et al. · Acurácia dos sinais meníngeos em adultos",
+  "https://pubmed.ncbi.nlm.nih.gov/12060874/",
+];
+const shoulder = [
+  "Stanford Medicine 25 · Exame do ombro",
+  "https://stanfordmedicine25.stanford.edu/the25/shoulder.html",
+];
+const appendicitis = [
+  "Diretriz sueca · Diagnóstico e manejo da apendicite",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC11980984/",
 ];
 
 const history = [
@@ -160,6 +176,8 @@ const eponyms = [
       "Manual MSD · Avaliação dos reflexos",
       "https://www.msdmanuals.com/professional/neurologic-disorders/neurologic-examination/how-to-assess-reflexes",
     ],
+    "Neurologia",
+    "reflexo cutâneo-plantar extensão do hálux piramidal",
   ],
   [
     "romberg",
@@ -171,6 +189,8 @@ const eponyms = [
       "Stanford Medicine 25 · Exame da marcha e equilíbrio",
       "https://stanfordmedicine25.stanford.edu/the25/gait.html",
     ],
+    "Neurologia",
+    "propriocepção equilíbrio olhos fechados",
   ],
   [
     "lachman",
@@ -179,6 +199,8 @@ const eponyms = [
     ["Teste de McMurray", "Teste de Phalen", "Teste de Romberg"],
     "O teste de Lachman avalia a integridade do ligamento cruzado anterior pela translação anterior da tíbia e a sensação do ponto final.",
     knee,
+    "Ortopedia",
+    "joelho LCA ligamento cruzado anterior",
   ],
   [
     "mcmurray",
@@ -187,6 +209,8 @@ const eponyms = [
     ["Teste de Lachman", "Teste de Romberg", "Teste de Phalen"],
     "Dor ou ressalto na interlinha durante McMurray pode sugerir lesão meniscal. O achado é interpretado com o restante do exame.",
     knee,
+    "Ortopedia",
+    "joelho menisco lesão meniscal",
   ],
   [
     "murphy",
@@ -198,6 +222,8 @@ const eponyms = [
       "Manual MSD · Colecistite aguda",
       "https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/gallbladder-and-bile-duct-disorders/acute-cholecystitis",
     ],
+    "Abdome",
+    "vesícula hipocôndrio direito subcostal",
   ],
   [
     "rovsing",
@@ -209,6 +235,8 @@ const eponyms = [
       "Manual MSD · Apendicite",
       "https://www.msdmanuals.com/professional/gastrointestinal-disorders/acute-abdomen-and-surgical-gastroenterology/appendicitis",
     ],
+    "Abdome",
+    "apendicite fossa ilíaca quadrante inferior",
   ],
   [
     "tinel",
@@ -217,6 +245,8 @@ const eponyms = [
     ["Teste de Phalen", "Sinal de Chvostek", "Teste de Romberg"],
     "No túnel do carpo, Tinel descreve parestesia reproduzida pela percussão sobre o nervo mediano. Phalen provoca sintomas pela flexão sustentada do punho.",
     tunnel,
+    "Ortopedia",
+    "punho nervo mediano parestesia túnel do carpo",
   ],
   [
     "phalen",
@@ -225,6 +255,8 @@ const eponyms = [
     ["Sinal de Tinel", "Teste de McMurray", "Sinal de Murphy"],
     "Phalen é um teste provocativo usado no exame de suspeita de síndrome do túnel do carpo. A história clínica ajuda a interpretar o resultado.",
     tunnel,
+    "Ortopedia",
+    "punho nervo mediano parestesia túnel do carpo",
   ],
   [
     "chvostek",
@@ -233,6 +265,8 @@ const eponyms = [
     ["Sinal de Trousseau", "Sinal de Babinski", "Sinal de Tinel"],
     "Chvostek descreve a contração facial em resposta à percussão. Pode aparecer na hipocalcemia, mas também ocorre em pessoas com cálcio normal.",
     hypocalcemia,
+    "Endocrinologia",
+    "hipocalcemia tetania contração facial",
   ],
   [
     "trousseau",
@@ -241,6 +275,88 @@ const eponyms = [
     ["Sinal de Chvostek", "Sinal de Romberg", "Sinal de Rovsing"],
     "Nesse contexto, Trousseau designa o espasmo carpopedal provocado pelo manguito. Ele é um achado de hiperexcitabilidade neuromuscular.",
     hypocalcemia,
+    "Endocrinologia",
+    "hipocalcemia tetania espasmo carpopedal",
+  ],
+  [
+    "kernig",
+    "Com o quadril e o joelho flexionados, a extensão passiva do joelho provoca dor ou resistência. Qual sinal meníngeo é pesquisado?",
+    "Sinal de Kernig",
+    ["Sinal de Brudzinski", "Sinal de Babinski", "Sinal de Chvostek"],
+    "Kernig é pesquisado ao tentar estender o joelho com o quadril flexionado. Em adultos, o sinal tem baixa sensibilidade e sua ausência não afasta meningite.",
+    meningitisSigns,
+    "Neurologia",
+    "meningite irritação meníngea",
+  ],
+  [
+    "brudzinski",
+    "Na avaliação de irritação meníngea, a flexão passiva do pescoço provoca flexão involuntária dos quadris e joelhos. Qual sinal foi observado?",
+    "Sinal de Brudzinski",
+    ["Sinal de Kernig", "Sinal de Trousseau", "Sinal de Babinski"],
+    "No sinal cervical de Brudzinski, as pernas se flexionam quando o examinador flete o pescoço. O sinal tem baixa sensibilidade e sua ausência não afasta meningite.",
+    meningitisSigns,
+    "Neurologia",
+    "meningite irritação meníngea flexão cervical",
+  ],
+  [
+    "neer",
+    "No exame do ombro, o examinador estabiliza a escápula e eleva passivamente o braço em flexão. Qual manobra é usada para provocar dor subacromial?",
+    "Teste de Neer",
+    ["Teste de Hawkins-Kennedy", "Teste de Speed", "Teste de Yergason"],
+    "Neer usa a elevação passiva do braço com a escápula estabilizada. Dor nessa manobra pode sugerir origem subacromial e deve ser interpretada com o conjunto do exame.",
+    shoulder,
+    "Ortopedia",
+    "ombro impacto conflito subacromial manguito rotador",
+  ],
+  [
+    "hawkins-kennedy",
+    "Durante a avaliação de dor no ombro, o examinador mantém ombro e cotovelo flexionados a 90° e roda o úmero internamente. Qual teste foi realizado?",
+    "Teste de Hawkins-Kennedy",
+    ["Teste de Neer", "Teste de Speed", "Teste de Yergason"],
+    "Hawkins-Kennedy usa rotação interna passiva com ombro e cotovelo flexionados. É uma manobra provocativa para dor subacromial.",
+    shoulder,
+    "Ortopedia",
+    "ombro impacto conflito subacromial manguito rotador",
+  ],
+  [
+    "speed",
+    "Com o cotovelo estendido e o antebraço supinado, a flexão resistida do ombro reproduz dor no sulco bicipital. Qual manobra foi usada?",
+    "Teste de Speed",
+    ["Teste de Yergason", "Teste de Neer", "Teste de Hawkins-Kennedy"],
+    "Speed provoca carga no tendão da cabeça longa do bíceps com flexão resistida do ombro. A dor sobre o sulco bicipital é o achado pesquisado.",
+    shoulder,
+    "Ortopedia",
+    "ombro bíceps tendinopatia sulco bicipital",
+  ],
+  [
+    "yergason",
+    "Com o cotovelo flexionado a 90°, o examinador resiste à supinação do antebraço e a dor aparece no sulco bicipital. Qual teste foi realizado?",
+    "Teste de Yergason",
+    ["Teste de Speed", "Teste de Neer", "Teste de Hawkins-Kennedy"],
+    "Yergason usa supinação resistida com o cotovelo flexionado para avaliar sintomas relacionados ao tendão da cabeça longa do bíceps.",
+    shoulder,
+    "Ortopedia",
+    "ombro bíceps tendinopatia sulco bicipital",
+  ],
+  [
+    "mcburney",
+    "Qual epônimo nomeia o ponto na linha entre a espinha ilíaca anterossuperior direita e o umbigo, a cerca de um terço da distância a partir da espinha ilíaca?",
+    "Ponto de McBurney",
+    ["Sinal de Rovsing", "Sinal de Murphy", "Sinal de Blumberg"],
+    "O ponto de McBurney é uma referência anatômica na fossa ilíaca direita. Dor localizada nessa região pode ocorrer na apendicite, com variações conforme a posição do apêndice.",
+    appendicitis,
+    "Abdome",
+    "apendicite fossa ilíaca direita quadrante inferior",
+  ],
+  [
+    "blumberg",
+    "No exame abdominal, a dor é mais intensa quando o examinador retira rapidamente a mão após a compressão. Qual epônimo descreve esse achado?",
+    "Sinal de Blumberg",
+    ["Sinal de Murphy", "Ponto de McBurney", "Sinal de Rovsing"],
+    "Blumberg corresponde à dor à descompressão brusca. É um achado de irritação peritoneal e pode ocorrer em condições além da apendicite.",
+    appendicitis,
+    "Abdome",
+    "rebote peritonismo irritação peritoneal apendicite",
   ],
 ];
 
@@ -326,13 +442,16 @@ const medicationQuestions = [
 
 function asQuestions(items) {
   return items.map(
-    ([id, prompt, answer, alternatives, explanation, source]) => ({
+    ([id, prompt, answer, alternatives, explanation, source, topic, keywords, title]) => ({
       id,
       prompt,
       answer,
       alternatives,
       explanation,
       source,
+      topic,
+      title: title ?? answer,
+      keywords,
     }),
   );
 }
@@ -347,8 +466,38 @@ export const themes = {
   eponimos: {
     name: "Epônimos em Medicina",
     description:
-      "Associe sinais e manobras ao que você observa no exame físico.",
+      "Reconheça sinais, pontos anatômicos e manobras do exame físico e entenda como interpretar cada achado.",
     questions: asQuestions(eponyms),
+    roundSize: 10,
+    reference: {
+      label: "Glossário",
+      placeholder: "Ex. Murphy, túnel do carpo, hipocalcemia",
+    },
+  },
+  peptideos: {
+    name: "Peptídeos",
+    description:
+      "Relacione hormônios peptídicos à fisiologia e revise os mecanismos das terapias baseadas em incretinas.",
+    questions: asQuestions(peptideQuestions),
+    reference: {
+      label: "Fichas de estudo",
+      placeholder: "Ex. GLP-1, insulina, vasopressina",
+      links: [["#maps/obesidade/consulta", "Medicina da Obesidade"]],
+    },
+  },
+  obesidade: {
+    name: "Medicina da Obesidade",
+    description:
+      "Pratique a avaliação de adultos, o cuidado longitudinal e o papel dos tratamentos no contexto brasileiro.",
+    questions: asQuestions(obesityQuestions),
+    reference: {
+      label: "Fichas de estudo",
+      placeholder: "Ex. IMC, apneia, cirurgia bariátrica",
+      links: [
+        ["#consulta/calculadoras", "Calculadoras clínicas"],
+        ["#maps/peptideos/consulta", "Peptídeos"],
+      ],
+    },
   },
   medicamentos: {
     name: "Medicamentos e bulas",

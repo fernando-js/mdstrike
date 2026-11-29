@@ -15,7 +15,7 @@ import {
   privacyDocument,
   rankingDocument,
   rankingSummary,
-} from "./policies.js?v=3.6.1";
+} from "./policies.js?v=3.8.0";
 import { passwordField } from "./auth-fields.js?v=3.6.0";
 import { educationFields } from "./education.js?v=2.4.0";
 import { avatarStage } from "./avatar.js?v=2.6.0";
@@ -80,8 +80,10 @@ export function maps() {
     `<section class="resource-review-strip"><div><h2>Codificação em saúde</h2><p>Pratique diagnósticos e registros de procedimentos com CID-10, SIGTAP e TUSS.</p></div><a class="btn outline" href="#maps/codificacao">Abrir mapa ${icon("arrow", 16)}</a></section><section class="resource-review-strip"><div><h2>Operação TEA</h2><p>Treine por tema para o Título de Especialista em Anestesiologia.</p></div><a class="btn outline" href="#tea">Abrir Operação TEA ${icon("arrow", 16)}</a></section>` +
     `<section class="resource-grid coding-modes thematic-maps" aria-label="Mapas temáticos">
       <article class="panel coding-mode"><h2>História da Medicina</h2><p>Vacinas, descobertas e marcos da saúde no Brasil e no mundo.</p><a class="btn outline" href="#maps/historia-medicina">Jogar História da Medicina ${icon("arrow", 16)}</a></article>
-      <article class="panel coding-mode"><h2>Epônimos em Medicina</h2><p>Identifique sinais e manobras da prática clínica.</p><a class="btn outline" href="#maps/eponimos">Jogar Epônimos ${icon("arrow", 16)}</a></article>
+      <article class="panel coding-mode"><h2>Epônimos em Medicina</h2><p>Reconheça sinais, pontos anatômicos e manobras do exame físico.</p><div class="row wrap"><a class="btn outline" href="#maps/eponimos">Jogar Epônimos ${icon("arrow", 16)}</a><a class="text-button" href="#maps/eponimos/consulta">Glossário de epônimos</a></div></article>
       <article class="panel coding-mode"><h2>Medicamentos e bulas</h2><p>Reconheça classes, interações e cuidados lendo bulas.</p><a class="btn outline" href="#maps/medicamentos">Jogar Medicamentos ${icon("arrow", 16)}</a></article>
+      <article class="panel coding-mode"><h2>Peptídeos</h2><p>Revise hormônios peptídicos, incretinas e seus alvos farmacológicos.</p><a class="btn outline" href="#maps/peptideos">Jogar Peptídeos ${icon("arrow", 16)}</a></article>
+      <article class="panel coding-mode"><h2>Medicina da Obesidade</h2><p>Treine avaliação, cuidado longitudinal e tratamentos em adultos.</p><a class="btn outline" href="#maps/obesidade">Jogar Medicina da Obesidade ${icon("arrow", 16)}</a></article>
     </section>` +
     `<div class="filters"><label class="field search-field"><span>Buscar especialidade</span><input id="map-search" type="search" placeholder="Cardiologia, anestesiologia, neurologia…" autocomplete="off"></label><label class="field filter-select"><span>Área de formação</span><select id="map-area"><option value="">Todas as áreas</option>${areaOptions()}</select></label><label class="field filter-select"><span>Conteúdo</span><select id="map-content"><option value="all">Todos os mapas</option><option value="official">Com caderno oficial</option><option value="specific">Com questões específicas</option></select></label><span class="filter-count" id="map-count">55 mapas</span></div><div class="map-grid" id="maps-grid">${catalog.specialties.map(mapCard).join("")}</div><p class="notice">Os mapas sem banco específico oferecem treino da área-base, identificado na seleção. Os cadernos de pré-requisito seguem a especialidade indicada pela banca.</p>`
   );

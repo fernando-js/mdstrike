@@ -6,6 +6,8 @@ const listControls = [
   "#exam-filter",
   "#coding-search",
   "#coding-system",
+  "#thematic-search",
+  "#thematic-topic",
   "[data-resource-search]",
   "[data-resource-filter]",
   "[data-resource-bookmarks]",

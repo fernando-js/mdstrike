@@ -226,6 +226,11 @@ function renderStudy(route, saved) {
         : '<p class="empty">Resumo indisponível.</p>');
   } else {
     body = `<section class="resource-review-strip"><div><h2>ECG na prática</h2><p>Seis aulas, traçados de 12 derivações e um desafio final.</p></div><a href="#study/cursos/ecg" class="btn outline">Abrir curso de ECG ${icon("arrow", 16)}</a></section>
+      <section class="resource-review-strip"><div><h2>Mapas temáticos</h2><p>Revise os conceitos em fichas de estudo e pratique com questões comentadas.</p></div><div class="row wrap">
+        <a class="btn outline" href="#maps/peptideos/consulta">Peptídeos ${icon("arrow", 16)}</a>
+        <a class="btn outline" href="#maps/obesidade/consulta">Medicina da Obesidade ${icon("arrow", 16)}</a>
+        <a class="btn outline" href="#maps/eponimos/consulta">Epônimos ${icon("arrow", 16)}</a>
+      </div></section>
       <section class="resource-review-strip"><div><h2>${due.length ? `${due.length} ${due.length === 1 ? "revisão disponível" : "revisões disponíveis"}` : "Crie sua rotina de revisão"}</h2><p>Abra um resumo e teste o que você lembra.</p></div><a href="#study/revisao" class="btn outline">Minhas revisões ${icon("arrow", 16)}</a></section>
       ${searchBox(
         "Buscar disciplina ou assunto",
