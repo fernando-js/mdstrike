@@ -3679,6 +3679,18 @@ ul.resource-links {
   margin-top: 6px;
 }
 
+.tea-review .tea-sources + .tea-sources {
+  margin-top: 8px;
+}
+
+.tea-review .tea-sources p {
+  margin-top: 12px;
+}
+
+.tea-review .tea-sources summary {
+  font-size: 20px;
+}
+
 .tea-operation .sr-only {
   position: absolute;
   width: 1px;

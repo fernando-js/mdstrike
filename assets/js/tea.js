@@ -5,6 +5,12 @@ import {
   teaMissions,
   teaSources,
 } from "./tea-content.js?v=1.1.0";
+import {
+  teaReviewDescription,
+  teaReviewGroups,
+  teaReviewSources,
+  teaReviewTitle,
+} from "./tea-review-content.js?v=1.0.2";
 
 const questions = new Map(
   teaMissions.flatMap(({ questions }) =>
@@ -51,6 +57,70 @@ function missionCard(mission, outcomes, readLocal) {
   </article>`;
 }
 
+export function mountTeaReview(view) {
+  const searchText = (value) =>
+    value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  const referenceIds = new Set(
+    teaReviewGroups.flatMap(({ topics }) =>
+      topics.flatMap(([, , , , sources]) => sources),
+    ),
+  );
+  view.innerHTML = `<div class="tea-operation tea-review">
+    <div class="tea-activity">
+      <a class="text-button" href="#tea" data-back-route>‹ Voltar ao mapa do TEA</a>
+      <h1>${esc(teaReviewTitle)}</h1>
+      <p>${esc(teaReviewDescription)}</p>
+      <div class="operation-section">
+        <label class="field"><span>Buscar por tema ou ponto</span>
+          <input type="search" placeholder="Ex. via aérea, choque ou P28" autocomplete="off">
+        </label>
+        <p class="tea-note" role="status" data-tea-review-count></p>
+      </div>
+      ${teaReviewGroups.map(({ title, topics }, index) => `<section class="operation-section" data-tea-review-group aria-labelledby="tea-review-group-${index}">
+        <h2 id="tea-review-group-${index}">${esc(title)}</h2>
+        ${topics.map(([point, topic, summary, question]) => `<details class="panel tea-sources" data-tea-review-topic data-point="${point ?? ""}" data-search="${esc(searchText(`${topic} ${summary} ${question}`))}">
+          <summary>${esc(point ? `P${point} · ${topic}` : topic)}</summary>
+          <p>${esc(summary)}</p>
+          <p><strong>Pergunta de revisão</strong><br>${esc(question)}</p>
+        </details>`).join("")}
+      </section>`).join("")}
+      <p data-tea-review-empty hidden>Nenhum tema encontrado. Tente outro termo ou número de ponto.</p>
+      <details class="panel operation-section tea-sources">
+        <summary>Referências técnicas</summary>
+        <ul>${[...referenceIds].map((id) => `<li>${sourceLink(teaReviewSources[id])}</li>`).join("")}</ul>
+      </details>
+    </div>
+  </div>`;
+  const input = view.querySelector(".tea-review input");
+  const groups = [...view.querySelectorAll("[data-tea-review-group]")].map(
+    (section) => [section, [...section.querySelectorAll("[data-tea-review-topic]")]],
+  );
+  const status = view.querySelector("[data-tea-review-count]");
+  const empty = view.querySelector("[data-tea-review-empty]");
+  function filterTopics() {
+    const query = searchText(input.value);
+    const point = /^(?:p(?:onto)?\s*)?(\d+)$/.exec(query)?.[1];
+    const terms = query.split(/\s+/);
+    let count = 0;
+    for (const [section, topics] of groups) {
+      let groupCount = 0;
+      for (const topic of topics) {
+        const { search, point: topicPoint } = topic.dataset;
+        const matches = point ? Number(topicPoint) === Number(point) :
+          terms.every((term) => search.includes(term));
+        topic.hidden = !matches;
+        groupCount += Number(matches);
+      }
+      section.hidden = groupCount === 0;
+      count += groupCount;
+    }
+    status.textContent = count === 1 ? "1 tema encontrado" : `${count} temas encontrados`;
+    empty.hidden = count > 0;
+  }
+  input.addEventListener("input", filterTopics);
+  filterTopics();
+}
+
 function mapPage(readLocal) {
   const outcomes = readLocal("outcomes", {});
   const missed = [...questions.keys()].filter(
@@ -78,6 +148,10 @@ function mapPage(readLocal) {
   <section class="panel lobby-revalida">
     <div><h2>Desafie um colega no TEA</h2><p>Escolha uma missão ou misture os temas. Compartilhe o link para jogar as mesmas questões e comparar os resultados.</p></div>
     <button class="btn outline" data-new-challenge="tea">Criar desafio TEA ${icon("trophy", 16)}</button>
+  </section>
+  <section class="panel lobby-revalida">
+    <div><h2>Roteiro de revisão</h2><p>${esc(teaReviewDescription)}</p></div>
+    <a class="btn outline" href="#tea/revisao">Abrir roteiro de revisão ${icon("book", 16)}</a>
   </section>
   <section class="operation-section">
     <div class="section-heading"><h2 class="section-anchor" id="tea-missions" tabindex="-1">Missões por tema</h2></div>

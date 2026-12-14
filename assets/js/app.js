@@ -166,6 +166,8 @@ async function route(page, force = false, navigation = "push") {
   if (thematicRoute) page = "maps";
   const resourcesRoute = /^(study(?:\/(?:pbl|revisao|enamed|resumo\/[a-z0-9-]+|cursos(?:\/ecg(?:\/[a-z-]+)?)?))?|consulta(?:\/(?:bulas|calculadoras|fontes|tema\/[a-z0-9-]+))?)$/.exec(page);
   if (resourcesRoute) page = resourcesRoute[1].split("/")[0];
+  const teaReviewRoute = page === "tea/revisao" ? page : null;
+  if (teaReviewRoute) page = "tea";
   stopAdmin();
   if (
     ![
@@ -197,6 +199,7 @@ async function route(page, force = false, navigation = "push") {
     resetRoute?.[0] ??
     thematicRoute?.[0] ??
     resourcesRoute?.[1] ??
+    teaReviewRoute ??
     (page === "admin"
       ? "admin/" + (adminRoute?.[1] || "overview")
       : page === "challenge"
@@ -233,12 +236,13 @@ async function route(page, force = false, navigation = "push") {
   if (page === "tea") {
     view.innerHTML = '<p class="loading" role="status">Abrindo a Operação TEA…</p>';
     try {
-      const { mountTea } = await import("./tea.js?v=1.2.0");
+      const { mountTea, mountTeaReview } = await import("./tea.js?v=1.5.2");
       if (routeGeneration !== generation) return;
-      mountTea(view);
+      if (teaReviewRoute) mountTeaReview(view);
+      else mountTea(view);
     } catch {
       if (routeGeneration !== generation) return;
-      view.innerHTML = '<section class="empty"><h1>Operação TEA indisponível</h1><button class="btn outline" data-page="tea">Tentar novamente</button></section>';
+      view.innerHTML = `<section class="empty"><h1>Operação TEA indisponível</h1><button class="btn outline" data-page="${path}">Tentar novamente</button></section>`;
     }
     restoreView(view, navigation);
     focusPage(view);
@@ -493,8 +497,11 @@ function mapDetails(id) {
   const s = catalog.specialties.find((s) => s.id === id);
   if (!s) return;
   const exams = catalog.exams.filter((e) => e.specialty === s.id);
+  const anesthesiaReview = s.id === "anestesiologia"
+    ? `<div class="source-row"><div><strong>Roteiro de revisão em Anestesiologia</strong><p>Sínteses e perguntas do MD Strike para estudar para o TEA.</p></div><a class="btn small" href="#tea/revisao">Abrir roteiro ${icon("arrow", 15)}</a></div>`
+    : "";
   openModal(
-    `<img class="modal-hero" src="assets/images/${s.image}.jpg" alt="Ambiente hospitalar ilustrativo"><div class="modal-content"><div class="modal-top"><h2 id="modal-title">${esc(s.name)}</h2><button class="close-button" data-close aria-label="Fechar">×</button></div><p>${esc(s.description)}</p><div class="stat-strip"><div class="stat"><strong>${number(s.questions)}</strong><span>Questões específicas</span></div><div class="stat"><strong>${exams.length}</strong><span>Cadernos oficiais</span></div><div class="stat"><strong>${esc(s.area)}</strong><span>Área-base</span></div></div>${exams.length ? `<h3>Caderno oficial da especialidade</h3>${exams.map((e) => `<div class="source-row"><div><strong>${esc(e.title)}</strong><p>${e.valid} itens válidos · gabarito definitivo</p></div><button class="btn small" data-exam="${e.id}">Jogar ${icon("arrow", 15)}</button></div>`).join("")}` : '<p class="notice">Ainda não há caderno oficial desta especialidade integrado. O treino de base abaixo usa questões da área de formação, sem apresentá-las como prova específica da residência.</p>'}${s.originals ? `<div class="row wrap" style="margin-top:19px"><button class="btn small" data-start="practice" data-map-id="${s.id}">Treinar específicas</button><span class="muted small-text">${s.originals} autorais · sem revisão médica</span></div>` : ""}<div class="row wrap" style="margin-top:16px"><button class="btn outline small" data-start="practice" data-map-id="${s.area}">Treinar base de ${esc(catalog.areas[s.area])}</button>${s.id === "cardiologia" ? '<a class="btn outline small" href="#study/cursos/ecg">Curso rápido de ECG</a>' : ""}</div><p class="small-text muted" style="margin-top:19px">Mapa temático de estudo. Consulte o edital para requisitos de ingresso na residência.</p></div>`,
+    `<img class="modal-hero" src="assets/images/${s.image}.jpg" alt="Ambiente hospitalar ilustrativo"><div class="modal-content"><div class="modal-top"><h2 id="modal-title">${esc(s.name)}</h2><button class="close-button" data-close aria-label="Fechar">×</button></div><p>${esc(s.description)}</p><div class="stat-strip"><div class="stat"><strong>${number(s.questions)}</strong><span>Questões específicas</span></div><div class="stat"><strong>${exams.length}</strong><span>Cadernos oficiais</span></div><div class="stat"><strong>${esc(s.area)}</strong><span>Área-base</span></div></div>${exams.length ? `<h3>Caderno oficial da especialidade</h3>${exams.map((e) => `<div class="source-row"><div><strong>${esc(e.title)}</strong><p>${e.valid} itens válidos · gabarito definitivo</p></div><button class="btn small" data-exam="${e.id}">Jogar ${icon("arrow", 15)}</button></div>`).join("")}` : '<p class="notice">Ainda não há caderno oficial desta especialidade integrado. O treino de base abaixo usa questões da área de formação, sem apresentá-las como prova específica da residência.</p>'}${anesthesiaReview}${s.originals ? `<div class="row wrap" style="margin-top:19px"><button class="btn small" data-start="practice" data-map-id="${s.id}">Treinar específicas</button><span class="muted small-text">${s.originals} autorais · sem revisão médica</span></div>` : ""}<div class="row wrap" style="margin-top:16px"><button class="btn outline small" data-start="practice" data-map-id="${s.area}">Treinar base de ${esc(catalog.areas[s.area])}</button>${s.id === "cardiologia" ? '<a class="btn outline small" href="#study/cursos/ecg">Curso rápido de ECG</a>' : ""}</div><p class="small-text muted" style="margin-top:19px">Mapa temático de estudo. Consulte o edital para requisitos de ingresso na residência.</p></div>`,
   );
 }
 

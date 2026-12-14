@@ -12,12 +12,28 @@ function medical_pages(): array {
             'sections' => [
                 ['Missões por tema', 'Pratique via aérea e ventilação, monitorização e farmacologia, neuroeixo e bloqueios, complicações e recuperação, avaliação pré-anestésica, anestesia obstétrica e pediátrica. São 70 questões autorais relacionadas aos pontos do edital de 2026. O navegador guarda seu progresso.',
                     [['Abrir as missões no MD Strike', '/#tea'], ['Programa teórico do TEA na SBA', 'https://www.sbahq.org/programa-tea/']]],
+                ['Roteiro de revisão', 'Estude os temas do programa com sínteses e perguntas de revisão do MD Strike.',
+                    [['Conhecer o roteiro de revisão em Anestesiologia', '/tea/roteiro-de-revisao/']]],
                 ['Desafios entre colegas', 'Gere um convite com um tema específico ou combine os assuntos em um desafio de até 20 questões. Os participantes recebem as mesmas perguntas e alternativas e comparam o desempenho em um placar próprio.',
                     [['Abrir a Operação TEA', '/#tea']]],
                 ['Casos clínicos discursivos', 'Escreva uma resposta curta antes de comparar com o espelho comentado. Em seguida, veja como o cenário evolui. Os casos são fictícios e a revisão médica independente do material está pendente.',
                     [['Edital do exame de suficiência de 2026', 'https://www.sbahq.org/wp-content/uploads/2025/02/Edital-TEA-2026-3.pdf#page=9']]],
                 ['Materiais públicos da SBA', 'Consulte o gabarito histórico do TEA e use as avaliações de Médicos em Especialização e os tutoriais da WFSA para complementar o estudo.',
                     [['Gabarito da primeira fase do TEA 2023', 'https://www.sbahq.org/gabarito-1a-fase-tea-2023/'], ['Avaliação ME2 de 2026 com enunciados e respostas', 'https://www.sbahq.org/wp-content/uploads/2026/06/ME2-1o-Quadri-gabarito.pdf'], ['Tutoriais em português da SBA e da WFSA', 'https://www.sbahq.org/estrutural/tutoriais-wfsa/']]],
+            ],
+        ],
+        '/tea/roteiro-de-revisao/' => [
+            'title' => 'Roteiro de revisão em Anestesiologia',
+            'description' => 'Material de estudo do MD Strike com sínteses e perguntas de revisão para 43 temas de Anestesiologia.',
+            'action' => ['Abrir roteiro de revisão', '/#tea/revisao'],
+            'sections' => [
+                ['Organização, segurança e pesquisa', '', [], ['P2 · Organização da SBA, cooperativismo e SUS', 'P3 · Riscos ocupacionais do anestesiologista', 'P20 · Metodologia científica', 'P54 · Gestão do centro cirúrgico']],
+                ['Avaliação, segurança perioperatória e recuperação', '', [], ['P4 · Avaliação e preparo pré-anestésico', 'P6 · Posicionamento cirúrgico', 'P18 · Complicações da anestesia', 'P19 · Recuperação pós-anestésica', 'P36 · Anestesia ambulatorial', 'P44 · Hipotermia e hipotensão arterial induzida', 'P49 · Anestesia fora do centro cirúrgico']],
+                ['Via aérea, equipamentos e ventilação', '', [], ['P5 · Via aérea', 'P10 · Fisiologia e farmacologia respiratória', 'P22 · Circuitos e administração de gases anestésicos', 'P41 · Anestesia para cirurgia torácica', 'P52 · Suporte ventilatório']],
+                ['Fármacos e anestesia regional', '', [], ['P14 · Anestésicos locais', 'P15 · Transmissão e bloqueio neuromuscular', 'P17 · Bloqueios subaracnóideo e peridural', 'P23 · Anestesia inalatória', 'P24 · Anestesia venosa', 'P25 · Bloqueios periféricos']],
+                ['Fisiologia, monitorização e hemodinâmica', '', [], ['P8 · Sistema nervoso central e autônomo', 'P16 · Parada cardíaca e reanimação', 'P21 · Monitorização anestésica', 'P26 · Equilíbrio hidroeletrolítico e acidobásico', 'P27 · Reposição volêmica e transfusão', 'P28 · Hemostasia e anticoagulação', 'P29 · Fisiologia e farmacologia renal', 'P42 · Anestesia cardiovascular', 'P45 · Choque circulatório']],
+                ['Especialidades cirúrgicas e populações', '', [], ['P32 · Anestesia em ortopedia', 'P33 · Anestesia para cirurgia abdominal', 'P34 · Anestesia em otorrinolaringologia', 'P35 · Anestesia para oftalmologia', 'P39 · Anestesia para cirurgia plástica', 'P40 · Anestesia bucomaxilofacial e odontológica', 'P46 · Anestesia em geriatria', 'P47 · Anestesia em pediatria', 'P48 · Anestesia para transplantes', 'P50 · Dor aguda e inflamação']],
+                ['Temas complementares', '', [], ['Cuidados paliativos', 'Medicina aeroespacial e hiperbárica']],
             ],
         ],
         '/medicina/' => [
